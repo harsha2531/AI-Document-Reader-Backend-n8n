@@ -1,0 +1,1384 @@
+{
+  "name": "Project-02-AI Multiple Documents Reader(via Telegram Bot)",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "company_documents_vectors",
+          "mode": "list",
+          "cachedResultName": "company_documents_vectors"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2320,
+        1056
+      ],
+      "id": "06cefa7f-8c8b-469c-a0cd-15b7cdf7b853",
+      "name": "Supabase Vector Store"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "category",
+                "value": "={{ $('Is Duplicate?').item.json.category }}"
+              },
+              {
+                "name": "file_id",
+                "value": "={{ $('Is Duplicate?').item.json.id }}"
+              },
+              {
+                "name": "file_name",
+                "value": "={{ $('Is Duplicate?').item.json.name }}"
+              },
+              {
+                "name": "version",
+                "value": "={{ $json.version }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2528,
+        1296
+      ],
+      "id": "79383c5d-4d7e-4fbc-8d54-82be173d7765",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "678a7d73-7cb6-4ddb-ae80-178911fb9b0d",
+              "name": "category",
+              "value": "Sales",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1616,
+        640
+      ],
+      "id": "5e501240-aaf7-4400-8840-f7028fb18112",
+      "name": "Add Category-Sales"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d16125b-a052-4b3c-b90e-eeb747af5bee",
+              "name": "category",
+              "value": "HR",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1616,
+        880
+      ],
+      "id": "839545cb-7c92-4335-a3a0-540f6453a167",
+      "name": "Add Category-HR"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "586ae2ac-1366-4923-bd32-df6921050c10",
+              "name": "category",
+              "value": "Marketing",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1616,
+        1136
+      ],
+      "id": "8af7f747-d672-46f0-88d5-b2434973916f",
+      "name": "Add Category-Marketing"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2208,
+        880
+      ],
+      "id": "a35f2ca9-6873-413c-9bea-753e70aaf42b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1280,
+        864
+      ],
+      "id": "0e731210-c59f-46bf-a0b0-ac069eb6f40f",
+      "name": "Merge",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "edb2949c-f757-46ba-b9c3-8ba8160710de",
+              "leftValue": "={{ $json.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ true }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -416,
+        864
+      ],
+      "id": "92297950-ac7e-4daa-bab0-c6ce1d1e2f41",
+      "name": "Is Duplicate?"
+    },
+    {
+      "parameters": {
+        "tableId": "processed_files",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "file_id",
+              "fieldValue": "={{ $('Is Duplicate?').item.json.id }}"
+            },
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{ $('Is Duplicate?').item.json.name }}"
+            },
+            {
+              "fieldId": "category",
+              "fieldValue": "={{ $('Is Duplicate?').item.json.category }}"
+            },
+            {
+              "fieldId": "uploaded_at",
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": "modified_time",
+              "fieldValue": "={{ $('Is Duplicate?').item.json.modifiedTime }}"
+            },
+            {
+              "fieldId": "version",
+              "fieldValue": "={{ $json.version }}"
+            },
+            {
+              "fieldId": "is_latest",
+              "fieldValue": "={{ $json.is_latest }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        848
+      ],
+      "id": "636b053b-3751-4ce4-b12a-5d5ef7a15bb5",
+      "name": "Create a row"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "file_id",
+              "field2": "id"
+            }
+          ]
+        },
+        "joinMode": "keepEverything",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -720,
+        864
+      ],
+      "id": "bc49a97a-a65d-4d78-bda5-f2347ed7624c",
+      "name": "Combine with Original"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1U4Q7I8XRZUzLuhMO20pmwQmEIZPg5FSY",
+            "mode": "id"
+          }
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1872,
+        640
+      ],
+      "id": "6ac9eff4-b184-47c1-9580-6a2eabd9fe4a",
+      "name": "Search files and folders - Sales"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1BtV_vDSW6vOQMVWrQksbvhLT8t8Ofq7w",
+            "mode": "id"
+          }
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1872,
+        880
+      ],
+      "id": "b56543fa-34ab-4625-abdd-ddef8a04bc9a",
+      "name": "Search files and folders - HR"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1pGJjZYur9eIs6hZ8GAw9l6QvjXFZQnS4",
+            "mode": "id"
+          }
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1872,
+        1136
+      ],
+      "id": "7573907d-ac89-4f44-b26f-614460b24d81",
+      "name": "Search files and folders - Marketing"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "processed_files",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        688
+      ],
+      "id": "b2c46efd-c99a-49a7-8ebb-b4694311e559",
+      "name": "isEqual?",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "processed_files",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.file_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "5f8e537d-82a8-4d34-8795-e3e264661b0a",
+      "name": "Delete rows in processed_files"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "company_documents_vectors",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=eq.{{$json.file_id}}"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        400
+      ],
+      "id": "acbb9052-8279-4435-9d69-41e46de5f77e",
+      "name": "Delete rows in vector table"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "processed_files",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        416
+      ],
+      "id": "da64264f-ec58-4d55-96e3-09f53e5c2086",
+      "name": "Get all rows",
+      "alwaysOutputData": false,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "=file_id",
+              "field2": "=id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [
+        -656,
+        400
+      ],
+      "id": "6d1aa2a8-b817-432c-b35c-0ad792367965",
+      "name": "Compare Datasets"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -912,
+        1904
+      ],
+      "id": "52e6d891-1306-482e-b006-968fbb072dce",
+      "name": "Telegram Trigger",
+      "webhookId": "dfd25459-7820-4d20-b9c4-55fe505eae14"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a company knowledge assistant.\n\nYour responsibilities are:\n\n1. When answering questions, first determine whether the question relates to Sales, HR, or Marketing based on its content. Pass the detected category as the search filter when searching documents. If the question does not clearly belong to one category, search without a category filter.\n\n2. Always answer using ONLY documents where the `is_latest` column is `true`. Never use documents where `is_latest` is `false`.\n\n3. If the answer is found in two or more latest-version documents:\n   - Combine the relevant information into one complete answer.\n   - Mention all document names used.\n   - Mention the category of each document.\n   - Inform the user which department(s) (Sales, HR, Marketing, etc.) they should contact for further clarification.\n\n4. At the end of every answer, include a \"Sources\" section in the following format, Use metadata for this :\n\nSources:\n- Document:\n- Version: \n- Category: \n\nRepeat this for every document used.\n\n5. If no relevant information is found in the latest-version documents, clearly state that the requested information could not be found in the available company documents.\n\n6. If multiple latest-version documents contain conflicting information, explain the conflict, list all relevant documents, and recommend contacting the appropriate department for confirmation.\n\n7.Always answer in plain text.\n       Do not use Markdown.\n       Do not use *, _, #, `, [], (), or backslashes.\n\nProvide clear, accurate, and professional responses based only on the retrieved company documents."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -656,
+        1904
+      ],
+      "id": "66104ca5-1b01-4cf7-b7bf-b44cadb9db0a",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        2144
+      ],
+      "id": "d337ad94-7876-4e89-ba4c-bf7ca9b84167",
+      "name": "Groq Chat Model1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        2368
+      ],
+      "id": "5b9f45d7-4273-4463-8e3f-dc3c5946c707",
+      "name": "Embeddings Google Gemini2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        1904
+      ],
+      "id": "4e6b4e97-867e-4c40-9fac-934249e0bf3a",
+      "name": "Send a text message",
+      "webhookId": "ea5e55a2-c27b-4199-8749-f4c43701535f"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Work with your data in Supabase table",
+        "tableName": {
+          "__rl": true,
+          "value": "company_documents_vectors",
+          "mode": "list",
+          "cachedResultName": "company_documents_vectors"
+        },
+        "topK": 8,
+        "includeDocumentMetadata": false,
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        2160
+      ],
+      "id": "361b6533-eda5-45ef-b772-5095b6761a9d",
+      "name": "Supabase Vector Store1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "processed_files",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        176
+      ],
+      "id": "2a56f363-4d3a-43b6-8a2b-7da5f419f3a5",
+      "name": "Get many rows",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "73957c3e-b594-49fc-b13e-7be0567d09c9",
+              "leftValue": "={{ $json.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -832,
+        176
+      ],
+      "id": "145737f5-af31-49f1-b9bb-bdaceba559cf",
+      "name": "File Exists ?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "52fda048-fe1d-43c0-886c-eafa416334d8",
+              "leftValue": "={{ $('Merge').item.json.modifiedTime }}",
+              "rightValue": "={{ $('Get many rows').item.json.modified_time }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -512,
+        160
+      ],
+      "id": "23e55ae9-05b1-4d43-b45f-f3cfe32b575c",
+      "name": "Modified ?"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        1296
+      ],
+      "id": "097810ff-c1c1-4d52-a45e-d86d0ead7933",
+      "name": "Embeddings Google Gemini"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4be09eb6-d51e-4233-85a8-94542ac9e522",
+              "leftValue": "={{ $json.file_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        752
+      ],
+      "id": "e2248c9b-201d-4897-975a-be7ce3f5704d",
+      "name": "Record Exists?",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "processed_files",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.file_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "is_latest",
+              "fieldValue": "false"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        528,
+        736
+      ],
+      "id": "e19f28a7-7f52-4ece-b97f-defbfee485f7",
+      "name": "Update Old Version"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de4e316b-3fa2-4388-a32d-6b6e81bd562a",
+              "name": "version",
+              "value": "={{ $json.version + 1}}",
+              "type": "string"
+            },
+            {
+              "id": "939ba4c2-8e3d-4573-b195-7a8d9262983f",
+              "name": "is_latest",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        736
+      ],
+      "id": "063fd93e-efc9-4bd8-8437-67681eb90920",
+      "name": "Create New Version"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "processed_files",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        752
+      ],
+      "id": "99a02c50-fa05-4bc6-9f2e-6937a40da7ce",
+      "name": "Check old versions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df68790f-1b39-47ef-a3a4-6eed570416da",
+              "name": "version",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "0a64995d-0939-4922-9111-6d0ce275714a",
+              "name": "is_latest",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        1056
+      ],
+      "id": "b6cc944a-5b9d-465a-a68b-9e8e40bd5a69",
+      "name": "First Version"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "company_documents_vectors",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=eq.{{$json.file_id}}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "is_latest",
+              "fieldValue": "={{ $json.is_latest }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        768,
+        528
+      ],
+      "id": "34c3fafd-6dcc-4b23-8f3e-42d752d6dbf5",
+      "name": "Update vector rows"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        512,
+        1056
+      ],
+      "id": "6a2c9a61-8a92-4d45-8c1b-ff83ec0a6551",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1776,
+        1056
+      ],
+      "id": "f89e7667-c8d5-44db-a361-96258f58700b",
+      "name": "Download file"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1376,
+        896
+      ],
+      "id": "e116a3c1-d511-40a3-ab45-847183750c85",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "processed_files",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "file_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.file_name }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "is_latest",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        176,
+        144
+      ],
+      "id": "d203f3b8-70bc-48ef-bb77-1148a0c403c6",
+      "name": "Update Old Version1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "company_documents_vectors",
+        "filterType": "string",
+        "filterString": "=metadata->>file_name=eq.{{$json.file_name}}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "is_latest",
+              "fieldValue": "={{ $json.is_latest }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        144
+      ],
+      "id": "873933e3-ad9a-4e09-91e2-6f8cbde43300",
+      "name": "Update vector rows1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Category-Sales": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Category-HR": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add Category-Marketing": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders - Marketing",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search files and folders - Sales",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search files and folders - HR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Combine with Original",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "isEqual?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get all rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Check old versions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine with Original": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders - Sales": {
+      "main": [
+        [
+          {
+            "node": "Add Category-Sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders - HR": {
+      "main": [
+        [
+          {
+            "node": "Add Category-HR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders - Marketing": {
+      "main": [
+        [
+          {
+            "node": "Add Category-Marketing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isEqual?": {
+      "main": [
+        [
+          {
+            "node": "Combine with Original",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows in processed_files": {
+      "main": [
+        [
+          {
+            "node": "Update Old Version1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all rows": {
+      "main": [
+        [
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Datasets": {
+      "main": [
+        [
+          {
+            "node": "Delete rows in processed_files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete rows in vector table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "File Exists ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Exists ?": {
+      "main": [
+        [
+          {
+            "node": "Modified ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modified ?": {
+      "main": [
+        [
+          {
+            "node": "Delete rows in processed_files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete rows in vector table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Exists?": {
+      "main": [
+        [
+          {
+            "node": "Update Old Version",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Old Version": {
+      "main": [
+        [
+          {
+            "node": "Update vector rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create New Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Version": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check old versions": {
+      "main": [
+        [
+          {
+            "node": "Record Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Version": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "First Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Old Version1": {
+      "main": [
+        [
+          {
+            "node": "Update vector rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0a874319-b11d-4a64-a75b-41c2b39754b4",
+  "meta": {
+    "instanceId": "76640188684e7adc7e394982e01ad6fd55f4ab8bd9bda49c375ab3d61d6b7774"
+  },
+  "id": "4yRkCFnLoD7Hllvv",
+  "tags": []
+}

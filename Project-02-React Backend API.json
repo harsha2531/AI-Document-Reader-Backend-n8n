@@ -1,0 +1,1737 @@
+{
+  "name": "Project-02-React Backend API",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -832,
+        80
+      ],
+      "id": "05721093-2d0f-47fb-99ce-f5641b7fa791",
+      "name": "Verify Supabase User"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        80
+      ],
+      "id": "327a8582-ff22-416b-9ebd-ef62c8f33625",
+      "name": "Get User Profile"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        80
+      ],
+      "id": "912b08ec-17d0-41aa-aa07-bb3a4007789f",
+      "name": "Approved ?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "departments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "={{ $json.department }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "86da556c-a7e4-4994-8f72-956f9256c791",
+      "name": "Get Department Folder"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "=",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "={{ $json.google_drive_folder_id }}",
+            "mode": "id"
+          }
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        112,
+        -16
+      ],
+      "id": "a4a8c1cd-04aa-473c-bf16-cc2a9661c0b1",
+      "name": "List Department Files"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a86c3b75-9405-4002-a031-81ff4f624d8e",
+              "name": "id",
+              "value": "={{$json.id}}",
+              "type": "string"
+            },
+            {
+              "id": "3f705e18-5c3b-43a1-b593-28741bd8f19e",
+              "name": "name",
+              "value": "={{$json.name}}",
+              "type": "string"
+            },
+            {
+              "id": "682d5bb5-d419-49da-a02e-c7dffc6636ee",
+              "name": "modifiedTime",
+              "value": "={{$json.modifiedTime}}",
+              "type": "string"
+            },
+            {
+              "id": "83e6b4d1-c4af-43cf-9a3d-a5481263f80f",
+              "name": "webViewLink",
+              "value": "={{ $json.webViewLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "eb8b3d19-a6d8-4c2b-8162-cbeeadc8c57a",
+      "name": "Format Response"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -112,
+        208
+      ],
+      "id": "43d17b08-bb86-483d-80a3-5984c2d8b27e",
+      "name": "403 Response"
+    },
+    {
+      "parameters": {
+        "path": "files/list",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        80
+      ],
+      "id": "a5cd3c76-6a5b-4dbe-a098-b35876f9d870",
+      "name": "Webhook-GET",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "files/upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        608
+      ],
+      "id": "2763fafb-e84c-490e-99e6-ba57c5607d97",
+      "name": "Webhook-POST",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        608
+      ],
+      "id": "82aebd4d-a99a-41f9-874f-88e7aeb33b96",
+      "name": "Verify Supabase User1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        608
+      ],
+      "id": "311684f7-e874-4719-a020-a0b2ec259c63",
+      "name": "Get User Profile1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        608
+      ],
+      "id": "c145a992-2bbd-4a2d-9d17-10dab8c9f650",
+      "name": "Approved ?1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "departments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "={{ $json.department }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        528
+      ],
+      "id": "a9a130c3-1bb8-4a61-bb7d-4b52b430c622",
+      "name": "Get Department Folder1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        704
+      ],
+      "id": "2f48758b-6054-4f8b-83a2-169d7b3378bc",
+      "name": "403 Response1"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "={{ $('Webhook-POST').item.binary.file }}",
+        "name": "={{ $('Webhook-POST').item.binary.file.fileName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{$json.google_drive_folder_id}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        128,
+        528
+      ],
+      "id": "3ad3da91-95b9-45a1-b948-1e9fccbd989d",
+      "name": "Upload file"
+    },
+    {
+      "parameters": {
+        "tableId": "uploaded_files",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "google_file_id",
+              "fieldValue": "={{$json.id}}"
+            },
+            {
+              "fieldId": "file_name",
+              "fieldValue": "={{$json.name}}"
+            },
+            {
+              "fieldId": "department",
+              "fieldValue": "={{$node[\"Get User Profile1\"].json.department}}"
+            },
+            {
+              "fieldId": "uploaded_by",
+              "fieldValue": "={{$node[\"Get User Profile1\"].json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        336,
+        528
+      ],
+      "id": "f4e4a07e-58e9-4f4b-bb68-ca6a3a103d14",
+      "name": "Create a row"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "files/delete",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        1088
+      ],
+      "id": "d469e769-00a8-4141-9d2d-a6a4543352f7",
+      "name": "Webhook-POST1",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        1088
+      ],
+      "id": "c8162275-3590-4af9-8c91-dfe3cab9bbeb",
+      "name": "Verify Supabase User2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        1088
+      ],
+      "id": "57d22813-931e-4c94-968b-d8644796a9ad",
+      "name": "Get User Profile2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        1088
+      ],
+      "id": "716c4a7e-62bc-4b91-8196-3d41e1de8e41",
+      "name": "Approved ?2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        1232
+      ],
+      "id": "1fbcd36a-beac-405e-ba00-479b976fb19b",
+      "name": "403 Response2"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        160,
+        1024
+      ],
+      "id": "35ff029f-ec60-4395-a2d2-c41a0119ce90",
+      "name": "200 Response"
+    },
+    {
+      "parameters": {
+        "path": "profile",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        1520
+      ],
+      "id": "f94ba899-13a6-4431-a77c-896d03ed6260",
+      "name": "Webhook-POST2",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        1520
+      ],
+      "id": "b6b3d4c2-0631-47e8-8ee4-13c61a6c08c7",
+      "name": "Verify Supabase User3"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        1520
+      ],
+      "id": "0f378ac9-ad1b-4ad9-85df-4e881cc27e52",
+      "name": "Get User Profile3"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -304,
+        1520
+      ],
+      "id": "cb49f82a-9369-4d35-9e81-5167042786fb",
+      "name": "200 Response1"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        1888
+      ],
+      "id": "3f2af911-2ab0-48ac-8f9f-3d6e5db3d8e7",
+      "name": "Verify Supabase User4"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        1888
+      ],
+      "id": "90aa4e1f-86e2-40d7-a768-c30d38deb589",
+      "name": "Get User Profile4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.role }}",
+              "rightValue": "admin",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        1888
+      ],
+      "id": "83b30e62-600f-4aa1-bc58-abc58e780ce7",
+      "name": "Approved ?3"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -48,
+        2048
+      ],
+      "id": "29e19cdf-f2be-465d-b4e4-4db834b87a64",
+      "name": "403 Response3"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1872
+      ],
+      "id": "dd631874-a056-4c02-b0f9-69578d4ea125",
+      "name": "Get users"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        1872
+      ],
+      "id": "06eab0b4-35e9-446a-902d-4bd991e93c2c",
+      "name": "200 Response2"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        -16
+      ],
+      "id": "ef3c4452-dd74-4eb6-9a35-bd2a35e6e137",
+      "name": "200 Response3"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        528
+      ],
+      "id": "12750d6c-3750-48e0-a3a6-4d743c28039f",
+      "name": "200 Response4"
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Webhook-POST1').item.json.body.fileId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -96,
+        1024
+      ],
+      "id": "1c492639-7562-4fbf-aeb4-e85d56ae0cc1",
+      "name": "Delete a file"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/admin/approve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1040,
+        2320
+      ],
+      "id": "50c36209-12e5-4c3c-aa2c-d28ea5ef5c2a",
+      "name": "Webhook-POST5",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -800,
+        2320
+      ],
+      "id": "5ab07a89-c313-41e4-8648-98fbd41fa8ea",
+      "name": "Verify Supabase User5"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        2320
+      ],
+      "id": "0c8b624c-4828-4e31-b4bb-5ba8962e0f83",
+      "name": "Get User Profile5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.role }}",
+              "rightValue": "admin",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        2320
+      ],
+      "id": "d355454b-5620-4672-9433-c92304155eb6",
+      "name": "Approved ?4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        2592
+      ],
+      "id": "7dff5061-fbac-4193-a880-d23ec6d087de",
+      "name": "403 Response4"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        2304
+      ],
+      "id": "a7b252eb-2245-4ab2-b04b-5f986e1ed770",
+      "name": "200 Response5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "users",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook-POST5').item.json.body.userId}}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "approved",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        2304
+      ],
+      "id": "b6387c70-fb71-479e-922d-c3616261aa86",
+      "name": "update row"
+    },
+    {
+      "parameters": {
+        "path": "/admin/users",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        1888
+      ],
+      "id": "ef1af6bc-b65e-4c8d-8652-9fe55789c9a4",
+      "name": "Webhook-POST3",
+      "webhookId": "7c14fb1e-d452-4319-87d8-ea73feea96e8"
+    },
+    {
+      "parameters": {
+        "url": "https://dfmfyiargjxmsanuqjqm.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_sAxtta-PvZC6HDgTnLGtKg_HEatgUud"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{$json.headers.authorization}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        3056
+      ],
+      "id": "d4b85c4c-2de7-4c3f-86f7-2b9ad939903a",
+      "name": "Verify Supabase User6"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "users",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$json.id}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        3056
+      ],
+      "id": "3dd8d4ed-c35a-46cc-8994-5260c607a0c1",
+      "name": "Get User Profile6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5689cce3-1a16-40aa-92be-800fdf231c88",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        3056
+      ],
+      "id": "8178a0dc-9d4b-414a-93e7-26c73b86e0cc",
+      "name": "Approved ?5"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Your account has not been approved yet.\"\n}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        3232
+      ],
+      "id": "e29293c4-0ad2-418f-a27b-ea8389380017",
+      "name": "403 Response5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6b00969a-4b1b-43e8-a3dc-cda5cb4061dc",
+              "name": "message",
+              "value": "={{$json.body.message}}",
+              "type": "string"
+            },
+            {
+              "id": "8598f553-f681-4b66-bccd-f8a89c180600",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "67e44fc3-6cc8-4724-ad2c-3e21a6c60c90",
+              "name": "user_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "36d69134-2c70-4645-9d2e-116c26203512",
+              "name": "role",
+              "value": "={{ $json.role }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        2960
+      ],
+      "id": "4ca700e3-85bd-41e6-aa05-1efc51c28792",
+      "name": "Prepare Chat Request"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -32,
+        2960
+      ],
+      "id": "5bf41244-c38e-44a6-a5a7-3717049e79df",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Az2d5bf5l92GVzQX",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Az2d5bf5l92GVzQX",
+          "cachedResultName": "AI Multiple Documents Reader - API"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message": "={{ $json.message }}",
+            "department ": "={{ $json.department }}",
+            "user_id": "={{ $json.user_id }}",
+            "role": "={{ $json.role }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "department ",
+              "displayName": "department ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        2960
+      ],
+      "id": "a056eeb3-7ccf-42f1-8565-885350862d43",
+      "name": "Call 'AI Multiple Documents Reader - API'"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        2960
+      ],
+      "id": "9179d734-4289-4cfb-9f51-4d82b66dd330",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1040,
+        3056
+      ],
+      "id": "3a177c98-c564-433c-a131-dd2cccf309a5",
+      "name": "Webhook-Chat",
+      "webhookId": "ea5206db-225e-4ec9-9d86-6bfdf5f7d6dd"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Verify Supabase User": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile": {
+      "main": [
+        [
+          {
+            "node": "Approved ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?": {
+      "main": [
+        [
+          {
+            "node": "Get Department Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Department Folder": {
+      "main": [
+        [
+          {
+            "node": "List Department Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Department Files": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "200 Response3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-GET": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-POST": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User1": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile1": {
+      "main": [
+        [
+          {
+            "node": "Approved ?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?1": {
+      "main": [
+        [
+          {
+            "node": "Get Department Folder1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Department Folder1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "200 Response4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-POST1": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User2": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile2": {
+      "main": [
+        [
+          {
+            "node": "Approved ?2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?2": {
+      "main": [
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-POST2": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User3": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile3": {
+      "main": [
+        [
+          {
+            "node": "200 Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User4": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile4": {
+      "main": [
+        [
+          {
+            "node": "Approved ?3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?3": {
+      "main": [
+        [
+          {
+            "node": "Get users",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get users": {
+      "main": [
+        [
+          {
+            "node": "200 Response2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file": {
+      "main": [
+        [
+          {
+            "node": "200 Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-POST5": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User5": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile5": {
+      "main": [
+        [
+          {
+            "node": "Approved ?4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?4": {
+      "main": [
+        [
+          {
+            "node": "update row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update row": {
+      "main": [
+        [
+          {
+            "node": "200 Response5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-POST3": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase User6": {
+      "main": [
+        [
+          {
+            "node": "Get User Profile6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Profile6": {
+      "main": [
+        [
+          {
+            "node": "Approved ?5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved ?5": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 Response5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Chat Request": {
+      "main": [
+        [
+          {
+            "node": "Call 'AI Multiple Documents Reader - API'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Prepare Chat Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'AI Multiple Documents Reader - API'": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook-Chat": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase User6",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "712c27c9-7986-4f3b-94a1-a5c454b4263a",
+  "meta": {
+    "instanceId": "76640188684e7adc7e394982e01ad6fd55f4ab8bd9bda49c375ab3d61d6b7774"
+  },
+  "id": "lCOA2G7wlrat7y3k",
+  "tags": []
+}
